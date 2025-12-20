@@ -63,6 +63,9 @@ export class ReownAuthentication implements SIWXConfig {
     })
 
     this.setStorageToken(response.token, this.localAuthStorageKey)
+    // nonce token is only used for the /nonce -> /authenticate handshake.
+    // Remove it right after successful login to reduce replay window if storage is compromised.
+    SafeLocalStorage.removeItem(this.localNonceStorageKey)
     this.emit('sessionChanged', session)
     this.setAppKitAccountUser(jwtDecode(response.token))
 
